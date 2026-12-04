@@ -25,7 +25,7 @@ Doppler-Based Trajectory Matching}
     This paper presents a passive method for identifying unknown spacecraft using the Doppler signature of a single satellite pass, requiring neither training data nor the precise knowledge of the transmitter carrier frequency. Doppler shifts are extracted from SDR IQ samples via a phase-locked loop and averaged into a one second time series. Candidates from an open Two-Line Element catalog are processed by a seven-stage filtering algorithm before predicted Doppler trajectories are generated using a computationally efficient combination of SGP4 propagation and F\&G (Lagrange coefficient) functions. Observed and predicted series are independently mean-centered to cancel unknown carrier offsets and SDR oscillator instability, and candidates are ranked by root-mean-square error. Using consumer-grade SDR receivers, the method achieved 28 successful single pass identifications across the VHF, UHF, L-, and S-bands, with the correct satellite ranking first in every case and an RMSE typically several times lower than the nearest competing candidate. The implementation is released as open-source software. These results show that accurate, low-cost passive spacecraft identification is achievable without specialized infrastructure or prior calibration.
 }
 
-\keywords{Passive satellite identification, Doppler frequency shift, single pass identification, Software-defined radio, Space situational awareness, Non-cooperative identification, Two-Line Element set, SGP4, F\&G functions}
+\keywords{Passive satellite identification, Doppler frequency shift, single pass identification, Software-defined radio, Space situational awareness, Non-cooperative identification}
 
 \maketitle
 
@@ -367,7 +367,7 @@ For the remaining objects, SGP4 is called once to compute the position and veloc
     \label{eq:doppler-prefilter}
 \end{equation}
 
-This particular filter is most effective when the center frequency of the signal is not known precisely. In that case, its use is not recommended, as it risks incorrectly rejecting the true candidate.
+This particular filter is most effective when the center frequency of the signal is known precisely. However, in most practical scenarios, the center frequency is not known precisely, and thus its use is not recommended, as it risks incorrectly rejecting the true candidate.
 
 \subsubsection{Trajectory Normalisation}
 \label{subsubsec:normalisation}
