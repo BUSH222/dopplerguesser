@@ -38,9 +38,8 @@ def filter_debris(satellites: list[Satellite]):
     return filtered
 
 
-def filter_by_epoch(satellites: list[Satellite], maxage=14):
+def filter_by_epoch(satellites: list[Satellite], maxage=14, now=datetime.now(tz=timezone.utc)):
     """Filter satellites by TLE epoch age using efficient Julian date comparison."""
-    now = datetime.now(tz=timezone.utc)
     year = now.year
     month = now.month
     day = now.day + now.hour / 24.0 + now.minute / 1440.0 + now.second / 86400.0
