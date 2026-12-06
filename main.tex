@@ -29,7 +29,7 @@ Doppler-Based Trajectory Matching}
 }
 
 \abstract{
-    This paper presents a passive method for identifying unknown spacecraft using the Doppler signature of a single satellite pass, requiring neither training data nor the precise knowledge of the transmitter carrier frequency. Doppler shifts are extracted from SDR IQ samples via a phase-locked loop and averaged into a one second time series. Candidates from an open Two-Line Element catalog are processed by a seven-stage filtering algorithm before predicted Doppler trajectories are generated using a computationally efficient combination of SGP4 propagation and F\&G (Lagrange coefficient) functions. Observed and predicted series are independently mean-centered to cancel unknown carrier offsets and SDR oscillator instability, and candidates are ranked by root-mean-square error. Using consumer-grade SDR receivers, the method achieved 28 successful single pass identifications across the VHF, UHF, L-, and S-bands, with the correct satellite ranking first in every case and an RMSE typically several times lower than the nearest competing candidate. The implementation is released as open-source software. These results show that accurate, low-cost passive spacecraft identification is achievable without specialized infrastructure or prior calibration.
+    This paper presents a passive method for identifying unknown spacecraft using the Doppler signature of a single satellite pass, requiring neither training data nor the precise knowledge of the transmitter carrier frequency. Doppler shifts are extracted from SDR IQ samples via a phase-locked loop and averaged into a one second time series. Candidates from an open Two-Line Element catalog are processed by a seven-stage filtering algorithm before predicted Doppler trajectories are generated using a computationally efficient combination of SGP4 propagation and F\&G (Lagrange coefficient) functions. Observed and predicted series are independently mean-centered to compensate for unknown carrier offsets and SDR oscillator instability, and candidates are ranked by root-mean-square error. Using consumer-grade SDR receivers, the method achieved 28 successful single pass identifications across the VHF, UHF, L-, and S-bands, with the correct satellite ranking first in every case and an RMSE typically several times lower than the nearest competing candidate. The implementation is released as open-source software. These results show that accurate, low-cost passive spacecraft identification is achievable without specialized infrastructure or prior calibration.
 }
 
 \keywords{Passive satellite identification, Doppler frequency shift, single pass identification, Software-defined radio, Space situational awareness, Non-cooperative identification}
@@ -59,7 +59,7 @@ Accessible passive monitoring tools are needed across several domains. In radio 
 
 The aim of this work is to develop and experimentally validate a method for passive satellite identification based on the Doppler signature of a single pass while imposing minimal requirements on computational resources and hardware infrastructure.
 
-The novelty of the proposed approach is defined by three key aspects. First, unlike orbit determination methods~\citep{deng2024,spiridonov2021}, identification is performed using data from a single pass without the need to accumulate observations over multiple orbital revolutions. Second, the method does not require precise knowledge of the carrier frequency. Systematic errors caused by the instability of the receiver's and transmitter's reference oscillators, as well as tuning inaccuracy is eliminated through an averaging operation applied during signature matching. As a result, the approach remains applicable to receivers such as the HackRF One and similar consumer-grade software-defined radio (SDR) platforms that do not possess ultra-stable frequency references. Third, unlike RFF-based techniques~\citep{oligeri2020,orbid2025}, the proposed method is applicable to any spacecraft represented within an open TLE catalog and does not require prior collection of training data. In addition, a computationally efficient scheme is proposed for generating a catalog of predicted signatures through a combination of the SGP4 propagation model and F\&G functions (Lagrange coefficient functions of the two-body problem).
+The novelty of the proposed approach is defined by three key aspects. First, unlike orbit determination methods~\citep{deng2024,spiridonov2021}, identification is performed using data from a single pass without the need to accumulate observations over multiple orbital revolutions. Second, the method does not require precise knowledge of the carrier frequency. The constant component of the errors caused by the instability of the receiver's and transmitter's reference oscillators, as well as tuning inaccuracy, is removed by centring the series before matching, and the residual drift is bounded (Section~\ref{subsubsec:normalisation}). As a result, the approach remains applicable to receivers such as the HackRF One and similar consumer-grade software-defined radio (SDR) platforms that do not possess ultra-stable frequency references. Third, unlike RFF-based techniques~\citep{oligeri2020,orbid2025}, the proposed method is applicable to any spacecraft represented within an open TLE catalog and does not require prior collection of training data. In addition, a computationally efficient scheme is proposed for generating a catalog of predicted signatures through a combination of the SGP4 propagation model and F\&G functions (Lagrange coefficient functions of the two-body problem).
 
 To achieve the stated objective, the following tasks are addressed:
 
@@ -162,11 +162,11 @@ For the L and S bands an identical reflector, a 0.9m offset parabolic dish (AX-O
 \subsubsection{Reference Frequency Stability Assessment}
 \label{subsubsec:freq-stability}
 
-A key source of systematic error in Doppler measurements is the instability of the SDR receiver's reference oscillator. As reported by \citet{bednarz2024}, even receivers with specified stability of 0.5--1 ppm exhibit both constant frequency offsets and slow thermal drift. The present experiments confirmed that the frequency readings of both receivers are sensitive to ambient temperature: the best results were obtained under stable thermal conditions, whereas noticeable drift was observed during transient phases such as equipment warm-up.
+A key source of systematic error in Doppler measurements is the instability of the SDR receiver's reference oscillator. As reported by \citet{bednarz2024}, even receivers with specified stability of 0.5--1 ppm exhibit both constant frequency offsets and slow thermal drift. The present experiments confirmed that the frequency readings of both receivers are sensitive to ambient temperature: the best results were obtained under stable thermal conditions, whereas noticeable drift was observed during transient phases such as equipment warm-up, or cool-down when the receiver is brought into a cold ambient environment.
 
 The presence of a constant frequency offset in both receivers was qualitatively confirmed by briefly observing the downlink signal of the geostationary satellite SBIRS-GEO 1 (SATCAT No. 37481) at 2262.5 MHz. Because the Doppler shift of a geostationary satellite is negligible compared to SDR oscillator instability, any observed frequency offset can be attributed to the systematic error of the receiver reference. This measurement was indicative only and does not constitute a quantitative characterization of oscillator stability.
 
-None of these error sources is eliminated by hardware calibration in the present work. Instead, constant offset is compensated algorithmically through the series-centering operation applied to both the observed and predicted series, as described in Section~\ref{subsubsec:normalisation}. This approach removes the dependence of the method on an ultrastable reference oscillator and preserves its operability across a broad class of consumer SDR platforms.
+None of these error sources is eliminated by hardware calibration in the present work. Instead, the constant offset is compensated algorithmically by the series-centring operation applied to both the observed and predicted series, and what remains of the oscillator instability is a residual drift whose size is bounded in Section~\ref{subsubsec:normalisation}. This approach relaxes the requirement on reference-oscillator stability and preserves the operability of the method across a broad class of consumer SDR platforms.
 
 
 \subsection{Doppler Signature Extraction}
@@ -212,7 +212,7 @@ For the worst case (maximum Doppler shift), a satellite at 100 km altitude with 
 \end{equation}
 
 \noindent
-where $M > 1$ is a user-defined capture-range expansion factor that compensates for frequency tuning inaccuracy and reference oscillator instability in both the receiver and transmitter.
+where $M > 1$ is a user-defined capture-range expansion factor that compensates for frequency tuning inaccuracy and reference oscillator offset in both the receiver and transmitter.
 
 The key parameter of a PLL is the loop bandwidth, which determines the trade-off between signal acquisition speed and noise suppression. A wide bandwidth enables fast lock but requires a higher signal-to-noise ratio, whereas a narrow bandwidth provides accurate tracking of a weak signal but slows initial acquisition~\citep{guo2015}. The implementation provides a set of pre-configured bandwidth values that the operator can switch during an observation. The typical strategy in the L and S bands is to use a 2,000Hz bandwidth for initial lock, then narrow to 300Hz for fine tracking. In the VHF and UHF bands, proportionally smaller values were used, which empirically provided stable tracking.
 
@@ -379,7 +379,17 @@ This particular filter is most effective when the center frequency of the signal
 \subsubsection{Trajectory Normalisation}
 \label{subsubsec:normalisation}
 
-Direct comparison of the observed and predicted frequency series is not possible for several reasons. First, the exact transmitter carrier frequency $f_{\mathrm{sat}}$ is generally unknown, introducing a constant offset between the series. Second, reference oscillator instability in the SDR receiver adds a further systematic offset and slow drift. The constant offset is removed by centering: the mean of each series is subtracted from it:
+Direct comparison of the observed and predicted series is not possible as they stand. Two effects enter the observed series in different ways: the transmitter carrier frequency $f_{\mathrm{sat}}$ is unknown and the SDR local oscillator adds an offset of its own, both of which are constant over a pass; and reference oscillator instability adds a component that changes while the observation is in progress, as the receiver warms up or cools down. Writing the observed series as
+
+\begin{equation}
+    f_{\mathrm{obs}}(t) = f_D(t) + b + d(t) + \epsilon(t)
+    \label{eq:noise-model}
+\end{equation}
+
+\noindent
+where $f_D(t)$ is the Doppler component, $b$ is the constant bias (the unknown carrier frequency combined with the local-oscillator offset), $d(t)$ is the slow drift and $\epsilon(t)$ is noise, the two systematic terms require separate treatment: centring removes $b$ exactly and leaves $d(t)$.
+
+Centring is applied to both series by subtracting the mean of each:
 
 \begin{equation}
     \tilde{f}_{\mathrm{obs},i} = f_{\mathrm{obs},i} - \bar{f}_{\mathrm{obs}}
@@ -390,24 +400,22 @@ Direct comparison of the observed and predicted frequency series is not possible
     \label{eq:center-pred}
 \end{equation}
 
-The centered series $\tilde{f}_{\mathrm{obs}}$ and $\tilde{f}_{\mathrm{pred}}$ retain only information about the shape of the Doppler curve, which is invariant to constant offsets of any origin. The operation also makes the method robust to imprecise receiver tuning. Formally, assuming:
-
-\begin{equation}
-    f_{\mathrm{obs}}(t) = f_D(t) + b + \epsilon(t)
-    \label{eq:noise-model}
-\end{equation}
-
 \noindent
-where $f_D(t)$ is the Doppler component, $b$ is the constant bias (unknown transmitter frequency combined with the SDR local oscillator offset), and $\epsilon(t)$ is noise, subtracting the mean gives:
+Because $b$ does not vary, $\bar{b}=b$ and it cancels exactly, so that
 
 \begin{equation}
-    \tilde{f}_{\mathrm{obs}}(t) = f_D(t) - \bar{f}_D + \epsilon(t) - \bar{\epsilon}
+    \tilde{f}_{\mathrm{obs}}(t) = f_D(t) - \bar{f}_D + d(t) - \bar{d}
+        + \epsilon(t) - \bar{\epsilon},
     \label{eq:after-centering}
 \end{equation}
 
 \noindent
-because the constant term cancels exactly: $b - \bar{b} = 0$.
+while the centred predicted series retains only $f_D(t)-\bar{f}_D$. The subtraction therefore removes an offset of any origin, whether the unknown carrier or an imprecise local oscillator, and the two series that enter the comparison retain only the shape of the Doppler curve. This is what makes the method insensitive to the absolute frequency accuracy of the receiver.
 
+The surviving term $d(t)$ is the one part of Eq.~(\ref{eq:after-centering}) that centring cannot address. Its profile is not modelled here: what enters the metric is the residual, so we bound the residual rather than assume a form for the drift. Let the drift over the analysed interval have peak-to-peak excursion $S$. The variance of a quantity confined to an interval of width $S$ cannot exceed $S^{2}/4$, hence the centred residual never exceeds $S/2$, whatever the profile. For a linear ramp, which is representative of drift that varies over the whole window, the bound is approached closely: substituting $u=(t-t_{\mathrm{c}})/T\in[-1/2,1/2]$ gives
+$\langle x^{2}\rangle=a^{2}T^{2}\int_{-1/2}^{1/2}u^{2}\,\mathrm{d}u=a^{2}T^{2}/12$, so a drift of rate $a$ leaves a residual of $aT/(2\sqrt{3})\approx0.29\,aT$.
+
+The bound holds for any profile and does not presuppose that the drift is linear: a component that varies over the whole window leaves a residual close to $aT/(2\sqrt{3})$, while one that varies more rapidly, as during a thermal transient, approaches the $S/2$ limit. Centring therefore bounds the residual but does not remove the drift. The two effects are therefore not treated equally, and the asymmetry is the substance of the normalisation: the offset is removed whatever its origin, while oscillator instability is only bounded. What the method requires of a receiver is therefore that this bound be small compared with the margin between candidates.
 
 \subsubsection{Matching Metric}
 \label{subsubsec:matching-metric}
@@ -533,7 +541,7 @@ Taken together, the results confirm that passive satellite identification from a
 
 This work presents a method for passive satellite identification from the Doppler signature of a single pass, developed and experimentally validated in full. All objectives stated in the introduction have been addressed.
 
-A Doppler signature extraction method was developed based on a phase-locked loop implemented as a high-throughput processing module. The validity of the first-order approximation relating Doppler shift to relative velocity was established for LEO satellite observation scenarios. A computationally efficient approach to generating predicted Doppler trajectories was proposed, combining a single SGP4 call with subsequent orbit propagation via F\&G functions. A trajectory matching algorithm was developed based on the RMSE metric with mean-subtraction normalisation, which simultaneously compensates for the unknown transmitter carrier frequency, the constant offset of the receiver reference oscillator, and its slow drift. The compensation procedure was thus confirmed to work without external frequency references or GPS-disciplined oscillators.
+A Doppler signature extraction method was developed based on a phase-locked loop implemented as a high-throughput processing module. The validity of the first-order approximation relating Doppler shift to relative velocity was established for LEO satellite observation scenarios. A computationally efficient approach to generating predicted Doppler trajectories was proposed, combining a single SGP4 call with subsequent orbit propagation via F\&G functions. A trajectory matching algorithm was developed based on the RMSE metric with mean-subtraction normalisation, which removes the unknown transmitter carrier frequency and the constant offset of the receiver reference oscillator, and bounds the residual drift that survives the subtraction. The compensation procedure was thus confirmed to work without external frequency references or GPS-disciplined oscillators.
 
 The method was experimentally validated on 28 satellites across the VHF, UHF, L,and S bands using consumer-grade SDR receivers. In every case the correct spacecraft ranked first by RMSE with a clear margin over the nearest false candidate.
 
