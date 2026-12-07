@@ -448,7 +448,7 @@ To quantify pipeline performance, 10 random observer locations and 10 random epo
     \label{fig:timing}
 \end{figure}
 
-Without the pre-filter, orbit propagation is the dominant stage (78.7\% of total time), driven by Newton-Raphson iteration of the Kepler equation for each of $\sim$177 candidate satellites across 1,000 time points. Enabling the Doppler pre-filter reduces the mean number of candidates reaching the F\&G propagation stage from 176.6 to 4.7, yielding a 32-fold speedup of the propagation stage and a 4.5-fold speedup of the overall pipeline. The number of remaining candidates after each filtering step is shown in Figure~\ref{fig:filter_funnel}.
+Without the pre-filter, orbit propagation is the dominant stage (78.7\% of total time), driven by Newton-Raphson iteration of the Kepler equation for each of $\sim$177 candidate satellites across 1,000 time points. Enabling the Doppler pre-filter reduces the mean number of candidates reaching the F\&G propagation stage from 176.6 to 4.6, yielding a 32-fold speedup of the propagation stage and a 4.5-fold speedup of the overall pipeline. The number of remaining candidates after each filtering step is shown in Figure~\ref{fig:filter_funnel}.
 
 \begin{figure}[!htbp]
     \centering
@@ -471,9 +471,22 @@ Before each observing session the operator manually updated the local TLE databa
 
 The experimental campaign proceeded in two stages. In an initial development and debugging stage, the pipeline was exercised against a broad range of opportunistically observed signals in order to identify edge cases and characterize failure conditions; the three failure modes discussed in Section~\ref{subsec:results} (coherent transponder operation, absence of a satellite from the active TLE catalog, and insufficient signal-to-noise ratio) were identified during this stage and used to refine the observation protocol and candidate filtering. Once the pipeline and protocol had stabilised, a second, formal validation stage was conducted, in which every attempted identification meeting the acquisition criteria described below was recorded; this stage yielded the 28 observations reported in Section~\ref{subsec:results}, all of which were successful.
 
-Once a candidate signal was detected, the tripod-mounted antenna was pointed at the source manually. In the UHF, L, and S bands, tracking throughout the pass was maintained by continuously adjusting the antenna direction against the signal level on the FFT display, with a drop in amplitude indicating pointing error. In the VHF band a fixed V-dipole antenna was used without mechanical tracking. The center frequency of the IQ Exporter in SDR++ was set approximately to the observed signal with a downward correction for Doppler shift: since the signal frequency decreases on the descending portion of the pass, the tuning was placed slightly below the observed carrier. The FFT-based initial frequency estimation was enabled where needed. The PLL capture bandwidth was set to 1,000-2,000 Hz for initial lock, then narrowed to 300 Hz for fine tracking in the L and S bands, proportionally smaller values were used at lower frequencies.
+Once a candidate signal was detected, the tripod-mounted antenna was pointed at the source manually. In the UHF, L, and S bands, tracking throughout the pass was maintained by continuously adjusting the antenna direction against the signal level on the FFT display, with a drop in amplitude indicating pointing error. In the VHF band a fixed V-dipole antenna was used without mechanical tracking. The center frequency of the IQ Exporter in SDR++ was set approximately to the observed signal with a downward correction for Doppler shift: since the signal frequency decreases on the descending portion of the pass, the tuning was placed slightly below the observed signal. The FFT-based initial frequency estimation was enabled where needed. The PLL capture bandwidth was set to 1,000-2,000 Hz for initial lock, then narrowed to 300 Hz for fine tracking in the L and S bands, proportionally smaller values were used at lower frequencies.
 
 A typical pass lasted approximately 5 minutes, though recorded passes ranged from 50 seconds to 10 minutes depending on maximum elevation and observing conditions. The identification algorithm described in Section~\ref{subsec:identification-algorithm} was run live during each pass.
+
+\subsubsection{Acquisition and Inclusion Criteria}
+\label{subsubsec:inclusion}
+
+The formal validation set comprises every observation that met the following criteria, which were fixed before the validation stage began:
+\begin{itemize}
+    \item a continuous signal was visible in the live spectrum, and the PLL remained locked without cycle slips over the analysed interval
+    \item the analysed interval was at least 50\,s long and contained at least 50 one-second samples
+    \item the pass reached at least $10^{\circ}$ elevation at the station
+    \item the signal lay within the band covered by the receiving chain and within the PLL capture range
+    \item the target was represented in the local TLE database at the time of the observation
+\end{itemize}
+Signals that failed the first or the second criterion - deep fades, burst transmissions and transponder operation - are reported as failure modes in Section~\ref{subsec:results} and are excluded from the denominator. Observations made during the earlier development stage, before these criteria were fixed, are also excluded: they are the source of the three failure modes described in Section~\ref{subsec:results}. The resulting set contains 28 observations: 2 in VHF, 1 in UHF, 3 in L and 22 in S band. All 28 were retained, no observation was discarded after the ranking was known.
 
 Identification correctness was verified in two stages. First, the antenna pointing direction at the time of observation was compared against the predicted azimuth and elevation of the identified satellite in GPredict, where agreement confirmed the plausibility of the result. Second, the next pass of the identified satellite was predicted from its TLE and observed independently.Successful tracking with a consistent Doppler curve served as the final confirmation. All 28 observations in the formal validation stage were successful. The failure modes discussed in Section~\ref{subsec:results} were observed during the earlier development stage and are reported for completeness.
 
@@ -481,28 +494,51 @@ Identification correctness was verified in two stages. First, the antenna pointi
 \subsection{Satellite Identification Results}
 \label{subsec:results}
 
-The experimental dataset comprises 28 successful identifications of LEO satellites across the VHF, UHF, L, and S bands: 2 observations in VHF, 1 in UHF, 3 in L, and 22 in S. In every case identification was performed from a single pass, without external receiver frequency calibration and without activating the Doppler pre-filter. Systematic bias was removed solely through the series centering procedure described in Section~\ref{subsubsec:normalisation}. 
+The formal validation set comprises 28 observations of LEO satellites across the VHF, UHF, L and S bands, every one of them identified correctly: 2 observations in VHF, 1 in UHF, 3 in L and 22 in S. In every case identification was performed from a single pass, without external receiver frequency calibration and without activating the Doppler pre-filter. Systematic bias was removed solely through the series centering procedure described in Section~\ref{subsubsec:normalisation}. 
 
-In all observations the correct satellite ranked first by the RMSE metric. Results for a representative sample from each band are given in Table~\ref{tab:results}.
+In all observations the correct satellite ranked first by the RMSE metric. Every observation in the validation set is listed in Table~\ref{tab:results}.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Identification results for a representative sample of satellites.}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \caption{All 28 observations in the formal validation set, grouped by band.}
     \label{tab:results}
     \begin{tabular}{lrrrr}
         \toprule
-        Satellite & SATCAT No. & Frequency (MHz) & RMSE$_1$ (Hz) & RMSE$_2$ (Hz) \\
+        Satellite & $f$ (MHz) & RMSE$_1$ (Hz) & RMSE$_2$ (Hz) & RMSE$_1$/RMSE$_2$ \\
         \midrule
-        METEOR-M2 4         & 59051 & 137.9   &  4.39 &   45.22 \\
-        IONOSFERA-M 3       & 64876 & 150     &  8.25 &  174.90 \\
-        IONOSFERA-M 4       & 64877 & 400     &  5.49 &  509.64 \\
-        SARAL               & 39086 & 1698.4  & 50.20 &  773.46 \\
-        METEOR-M2 3 (TX1)   & 57166 & 1700    & 40.70 &  460.24 \\
-        METEOR-M2 3 (TX2)   & 57166 & 1544.5  & 28.59 & 1032.61 \\
-        FENGYUN 3F          & 57490 & 2264.65 & 28.28 & 1928.28 \\
-        HINODE (SOLAR-B)    & 29479 & 2256.22 & 24.89 & 1525.86 \\
-        METOP-B             & 38771 & 2230    & 75.24 &  690.29 \\
-        PROBA-2             & 36037 & 2235    &268.87 & 1039.19 \\
+        METEOR-M2 4             & 137.9    &   4.39 &   45.22 & 0.097 \\
+        IONOSFERA-M 3           & 150      &   8.25 &  174.90 & 0.047 \\
+        \midrule
+        IONOSFERA-M 4           & 400      &   5.49 &  509.64 & 0.011 \\
+        \midrule
+        SARAL                   & 1698.4   &  50.20 &  773.46 & 0.065 \\
+        METEOR-M2 3 (TX1)       & 1700     &  40.70 &  460.24 & 0.088 \\
+        METEOR-M2 3 (TX2)       & 1544.5   &  28.59 & 1032.61 & 0.028 \\
+        \midrule
+        FENGYUN 3D              & 2264.65  &  21.21 & 1105.19 & 0.019 \\
+        FENGYUN 3F              & 2264.65  &  28.28 & 1928.28 & 0.015 \\
+        DMSP 5D-3 F18 (USA 210) & 2252.5   &  77.82 &  650.80 & 0.120 \\
+        DMSP 5D-3 F17 (USA 191) & 2252.5   &  36.39 & 2591.32 & 0.014 \\
+        HINODE (SOLAR-B)        & 2256.22  &  24.89 & 1525.86 & 0.016 \\
+        PROBA-2                 & 2235     & 268.87 & 1039.19 & 0.259 \\
+        METOP-B                 & 2230     &  75.24 &  690.29 & 0.109 \\
+        FENGYUN 3H              & 2252.9   &  19.84 &  341.28 & 0.058 \\
+        AIRSAT-03 (TerraX-1)    & 2230.9   &  10.38 &  246.79 & 0.042 \\
+        COSMO-SKYMED 2          & 2230     &  36.45 &  320.67 & 0.114 \\
+        COSMO-SKYMED 4          & 2230     &   3.76 &   48.62 & 0.077 \\
+        DMSP 5D-3 F16           & 2207.5   &   6.21 &  618.36 & 0.010 \\
+        NISAR                   & 2245.65  &   4.48 &  245.77 & 0.018 \\
+        NOSS 3-6 (P)            & 2232.5   &  18.42 &  145.97 & 0.126 \\
+        CFOSAT                  & 2262.5   &   8.49 &  279.88 & 0.030 \\
+        ADRAS-J                 & 2251     &   6.74 &  154.39 & 0.044 \\
+        CHUANGXIN 1-02          & 2250     &   7.90 &  169.18 & 0.047 \\
+        CENTISPACE-1 S5         & 2207.5   &   9.56 &  131.90 & 0.072 \\
+        CENTISPACE-1 S12        & 2241.6   &   7.95 &  107.39 & 0.074 \\
+        JILIN-1                 & 2231.3   &  12.10 &  757.90 & 0.016 \\
+        CENTISPACE-1 S13        & 2234.85  &   3.37 &   22.75 & 0.148 \\
+        CENTISPACE-1 S8         & 2239.6   &   4.87 &   26.32 & 0.185 \\
         \bottomrule
     \end{tabular}
 \end{table}
