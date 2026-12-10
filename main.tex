@@ -221,15 +221,17 @@ The PLL output is subject to noise from phase jitter and dynamic tracking error,
 \subsubsection{Formation of the Frequency Time Series}
 \label{subsubsec:freq-timeseries}
 
-To suppress noise in the PLL output stream, a one second averaging procedure is applied. All frequency samples $f_i$ arriving in the interval $[N - 0.5,\; N + 0.5)$, where $N$ is an integer Unix timestamp, are averaged into a single value:
+To suppress noise in the PLL output stream, a one second averaging procedure is applied. The frequency estimates are accumulated into consecutive one-second bins indexed from the start of the observation, so that all samples whose time falls within the $k$-th second after the start are averaged into a single value:
 
 \begin{equation}
-    \hat{f}(N) = \frac{1}{|S_N|} \sum_{i \in S_N} f_i,
-    \qquad S_N = \{i : |t_i - N| < 0.5\}
+    \hat{f}(k) = \frac{1}{|S_k|} \sum_{i \in S_k} f_i,
+    \qquad S_k = \{i : |t_i - t_0 - k| < 0.5\}
     \label{eq:averaging}
 \end{equation}
 
-The result is a time series $\{(N_j,\, \hat{f}(N_j))\}$ representing the Doppler signature of the observed signal sampled at one second intervals. This gets fed into the identification algorithm described in Section~\ref{subsec:identification-algorithm}.
+\noindent where $t_0$ is the Unix timestamp of the observation start. The series $\{(t_0 + k,\, \hat{f}(k))\}$ is therefore relative to that instant: consecutive points are exactly one second apart, and the predicted trajectory is evaluated on the same time base.
+
+The samples arrive in buffers of 32768 bytes, which at the lowest sample rate used (192 kS/s) span 43 ms and proportionally less at the more commonly used higher rates. Since each buffer is assigned to the bin of its arrival, the displacement of the series is about half a buffer, 21 ms at that rate. At the steepest S-band Doppler slope, of order $10^{2}$ Hz/s, this shifts the matched curve by a few hertz, negligible against the residuals in Table~\ref{tab:results}. The series is fed into the identification algorithm described in Section~\ref{subsec:identification-algorithm}.
 
 \subsection{Generation of Predicted Doppler Trajectories}
 \label{subsec:predicted-trajectories}
