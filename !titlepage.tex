@@ -17,7 +17,7 @@
 \begin{document}
 % end of line numbering fix
 
-\title{A Method for Passive Identification of Spacecraft Using
+\title{A Method for Passive Identification of Low Earth Orbit Spacecraft Using
 Doppler-Based Trajectory Matching}
 
 \author*[1]{\fnm{Fedor Ivanovich} \sur{Vtorov}}
@@ -29,10 +29,10 @@ Doppler-Based Trajectory Matching}
 }
 
 \abstract{
-    This paper presents a passive method for identifying unknown spacecraft using the Doppler signature of a single satellite pass, requiring neither training data nor the precise knowledge of the transmitter carrier frequency. Doppler shifts are extracted from SDR IQ samples via a phase-locked loop and averaged into a one second time series. Candidates from an open Two-Line Element catalog are processed by a seven-stage filtering algorithm before predicted Doppler trajectories are generated using a computationally efficient combination of SGP4 propagation and F\&G (Lagrange coefficient) functions. Observed and predicted series are independently mean-centered to cancel unknown carrier offsets and SDR oscillator instability, and candidates are ranked by root-mean-square error. Using consumer-grade SDR receivers, the method achieved 28 successful single pass identifications across the VHF, UHF, L-, and S-bands, with the correct satellite ranking first in every case and an RMSE typically several times lower than the nearest competing candidate. The implementation is released as open-source software. These results show that accurate, low-cost passive spacecraft identification is achievable without specialized infrastructure or prior calibration.
+    This paper presents a passive method for identifying unknown low Earth orbit (LEO) spacecraft using the Doppler signature of a single satellite pass, requiring an approximate value of the transmitter carrier frequency, and neither training data nor a calibrated frequency reference. Doppler shifts are extracted from SDR IQ samples via a phase-locked loop and averaged into a one second time series. Candidates from an open Two-Line Element catalog are processed by a seven-stage filtering algorithm before predicted Doppler trajectories are generated using a computationally efficient combination of SGP4 propagation and F\&G (Lagrange coefficient) functions. Observed and predicted series are independently mean-centered to compensate for unknown carrier offsets and SDR oscillator instability, and candidates are ranked by root-mean-square error. Using consumer-grade SDR receivers, the correct satellite ranked first in all 28 single-pass observations across the VHF, UHF, L- and S-bands, with an RMSE typically several times lower than the nearest competing candidate, and an explicit margin criterion accepted 27 of the 28, the exception being a target observed with an outdated element set. The implementation is released as open-source software. These results show that accurate, low-cost passive LEO spacecraft identification is achievable without specialized infrastructure or prior calibration.
 }
 
-\keywords{Passive satellite identification, Doppler frequency shift, single pass identification, Software-defined radio, Space situational awareness, Non-cooperative identification, Two-Line Element set, SGP4, F\&G functions}
+\keywords{Passive satellite identification, Doppler frequency shift, single pass identification, Software-defined radio, Space situational awareness, Non-cooperative identification}
 
 \maketitle
 
