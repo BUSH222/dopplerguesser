@@ -231,7 +231,7 @@ To suppress noise in the PLL output stream, a one second averaging procedure is 
 
 \noindent where $t_0$ is the Unix timestamp of the observation start. The series $x\{(t_0 + k,\, \hat{f}(k))\}$ is therefore relative to that instant: consecutive points are exactly one second apart, and the predicted trajectory is evaluated on the same time base.
 
-The samples arrive in buffers of 32768 bytes, which at the lowest sample rate used (192 kS/s) span 43 ms and proportionally less at the more commonly used higher rates. Since each buffer is assigned to the bin of its arrival, the displacement of the series is about half a buffer, 21 ms at that rate. At the steepest S-band Doppler slope, of order $10^{2}$ Hz/s, this shifts the matched curve by a few hertz, negligible against the residuals in Table~\ref{tab:results}. The series is fed into the identification algorithm described in Section~\ref{subsec:identification-algorithm}.
+The samples arrive in buffers of at most 32768 bytes, which at the lowest sample rate used (192 kS/s) span 43 ms and proportionally less at the more commonly used higher rates. Since each buffer is assigned to the bin of its arrival, the displacement of the series is about half a buffer, 21 ms at that rate. At the steepest S-band Doppler slope, of order $10^{2}$ Hz/s, this shifts the matched curve by a few hertz, negligible against the residuals in Table~\ref{tab:results}. The series is fed into the identification algorithm described in Section~\ref{subsec:identification-algorithm}.
 
 \subsection{Generation of Predicted Doppler Trajectories}
 \label{subsec:predicted-trajectories}
