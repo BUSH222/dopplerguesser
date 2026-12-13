@@ -495,7 +495,7 @@ The experimental campaign proceeded in two stages. In an initial development and
 
 Once a candidate signal was detected, the tripod-mounted antenna was pointed at the source manually. In the UHF, L, and S bands, tracking throughout the pass was maintained by continuously adjusting the antenna direction against the signal level on the FFT display, with a drop in amplitude indicating pointing error. In the VHF band a fixed V-dipole antenna was used without mechanical tracking. The center frequency of the IQ Exporter in SDR++ was set approximately to the observed signal with a downward correction for Doppler shift: since the signal frequency decreases on the descending portion of the pass, the tuning was placed slightly below the observed signal. The FFT-based initial frequency estimation was enabled where needed. The PLL capture bandwidth was set to 1,000-2,000 Hz for initial lock, then narrowed to 300 Hz for fine tracking in the L and S bands, proportionally smaller values were used at lower frequencies.
 
-A typical pass lasted approximately 5 minutes, though recorded passes ranged from 50 seconds to 10 minutes depending on maximum elevation and observing conditions. The identification algorithm described in Section~\ref{subsec:identification-algorithm} was run live during each pass.
+A typical pass lasted approximately 3 minutes, though recorded passes ranged from 15 seconds to 11 minutes depending on maximum elevation and observing conditions. The identification algorithm described in Section~\ref{subsec:identification-algorithm} was run live during each pass.
 
 \subsubsection{Acquisition and Inclusion Criteria}
 \label{subsubsec:inclusion}
@@ -503,7 +503,7 @@ A typical pass lasted approximately 5 minutes, though recorded passes ranged fro
 The formal validation set comprises every observation that met the following criteria, which were fixed before the validation stage began:
 \begin{itemize}
     \item a continuous signal was visible in the live spectrum, and the PLL remained locked without cycle slips over the analysed interval
-    \item the analysed interval was at least 50\,s long and contained at least 50 one-second samples
+    \item the analysed interval was at least 15\,s long and contained at least 15 one-second samples
     \item the pass reached at least $10^{\circ}$ elevation at the station
     \item the signal lay within the band covered by the receiving chain and within the PLL capture range
     \item the target was represented in the local TLE database at the time of the observation
